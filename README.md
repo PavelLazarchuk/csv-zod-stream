@@ -298,7 +298,7 @@ try {
 }
 ```
 
-Required means the schema cannot do without it: a field that accepts `undefined` — `.optional()`, `.nullish()`, `.default()` — is not a required column. The check needs an object schema to read; anything else (a `z.record`, a schema behind `.refine()`) is left alone. Pass an explicit list to check those, or `false` to turn it off.
+Required means the schema cannot do without it: a field that accepts `undefined` — `.optional()`, `.nullish()`, `.default()` — is not a required column. The check needs an object schema to read, and it looks through the wrappers that keep one underneath: `.refine()`, `.superRefine()`, `.transform()`, the input side of `.pipe()`, `.optional()`/`.default()` and friends in Zod 3 and 4, and the first schema of a Valibot `pipe`. Anything else (a `z.record`, a `z.preprocess`, a `.catch()`, a hand-written Standard Schema) is left alone. Pass an explicit list to check those, or `false` to turn it off.
 
 `MissingColumnsError` stops the stream whatever `onInvalidRow` says — it is a file-level problem, not a row-level one. The header is checked even when no row ever follows it, so a file that is only a wrong header still fails rather than quietly yielding nothing.
 

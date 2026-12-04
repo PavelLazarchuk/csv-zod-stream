@@ -210,18 +210,47 @@ function columnNames(columns: ParsedColumns | undefined): string[] | undefined {
     return columns?.map(column => (typeof column === 'string' ? column : column.name));
 }
 
+interface Wrapper {
+    shape?: Record<string, unknown>;
+    entries?: Record<string, unknown>;
+    pipe?: Wrapper[];
+    _def?: WrapperDef;
+    _zod?: { def?: WrapperDef };
+}
+
+interface WrapperDef {
+    type?: unknown;
+    typeName?: string;
+    effect?: { type?: string };
+    in?: Wrapper;
+    schema?: Wrapper;
+    innerType?: Wrapper;
+}
+
+function unwrap(def: WrapperDef | undefined): Wrapper | undefined {
+    if (!def || def.type === 'catch' || def.typeName === 'ZodCatch') return undefined;
+    if (def.effect?.type === 'preprocess') return undefined;
+    if (def.typeName === 'ZodBranded') return def.type as Wrapper | undefined;
+
+    return def.in ?? def.schema ?? def.innerType;
+}
+
 function shapeOf(schema: unknown): Record<string, unknown> | undefined {
     try {
-        const { shape, entries } = schema as {
-            shape?: Record<string, unknown>;
-            entries?: Record<string, unknown>;
-        };
-        const fields = shape ?? entries;
+        let current = schema as Wrapper | undefined;
 
-        return fields && typeof fields === 'object' ? fields : undefined;
+        for (let depth = 0; current && depth < 16; depth += 1) {
+            const fields = current.shape ?? current.entries;
+
+            if (fields && typeof fields === 'object') return fields;
+
+            current = unwrap(current._zod?.def ?? current._def) ?? current.pipe?.[0];
+        }
     } catch {
         return undefined;
     }
+
+    return undefined;
 }
 
 function optional(field: unknown): boolean | undefined {

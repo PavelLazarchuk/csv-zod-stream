@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { z as z3 } from 'zod/v3';
 
 import { MissingColumnsError, parseCsv } from '../src/index';
 import { parseCsv as webParseCsv } from '../src/web/index';
@@ -139,5 +140,90 @@ describe('columnAliases', () => {
         );
 
         expect(rows).toEqual([{ constructor: 'x', toString: 'y', years: 36 }]);
+    });
+});
+
+describe('checkHeaders through schema wrappers', () => {
+    const Contact = z.object({ email: z.string(), name: z.string().optional() });
+    const file = 'e-mail,name\nada@example.com,Ada\n';
+
+    const missingFor = async (schema: unknown) => {
+        const failure = await parseCsv(file, schema as typeof Contact, {
+            onInvalidRow: 'skip',
+        }).catch((error: Error) => error);
+
+        expect(failure).toBeInstanceOf(MissingColumnsError);
+
+        return (failure as MissingColumnsError).missing;
+    };
+
+    it('reads the object behind .transform()', async () => {
+        expect(await missingFor(Contact.transform(row => ({ ...row, kind: 'contact' })))).toEqual([
+            'email',
+        ]);
+    });
+
+    it('reads the input side of .pipe()', async () => {
+        expect(await missingFor(Contact.pipe(z.object({ email: z.string() })))).toEqual(['email']);
+    });
+
+    it('reads the object behind .refine() and .superRefine()', async () => {
+        expect(await missingFor(Contact.refine(() => true))).toEqual(['email']);
+        expect(await missingFor(Contact.superRefine(() => {}))).toEqual(['email']);
+    });
+
+    it('reads through several layers of wrappers', async () => {
+        const wrapped = Contact.refine(() => true)
+            .transform(row => row)
+            .optional();
+
+        expect(await missingFor(wrapped)).toEqual(['email']);
+    });
+
+    it('still accepts a file that matches a wrapped schema', async () => {
+        const { rows } = await parseCsv(
+            'email,name\nada@example.com,Ada\n',
+            Contact.transform(row => row.email)
+        );
+
+        expect(rows).toEqual(['ada@example.com']);
+    });
+});
+
+describe('checkHeaders leaves opaque wrappers alone', () => {
+    const file = 'e-mail,name\nada@example.com,Ada\n';
+    const rename = (row: unknown) => {
+        const { 'e-mail': email, ...rest } = row as Record<string, unknown>;
+
+        return { ...rest, email };
+    };
+
+    it('does not look behind a Zod 3 z.preprocess()', async () => {
+        const schema = z3.preprocess(rename, z3.object({ email: z3.string(), name: z3.string() }));
+        const { rows } = await parseCsv(file, schema as never);
+
+        expect(rows).toEqual([{ email: 'ada@example.com', name: 'Ada' }]);
+    });
+
+    it('does not look behind .catch()', async () => {
+        const fallback = { email: 'unknown' };
+
+        for (const schema of [
+            z.object({ email: z.string() }).catch(fallback),
+            z3.object({ email: z3.string() }).catch(fallback),
+        ]) {
+            const { rows } = await parseCsv(file, schema as never);
+
+            expect(rows).toEqual([fallback]);
+        }
+    });
+
+    it('reads the object behind a Zod 3 .brand()', async () => {
+        const failure = await parseCsv(
+            file,
+            z3.object({ email: z3.string() }).brand('Contact') as never
+        ).catch((error: Error) => error);
+
+        expect(failure).toBeInstanceOf(MissingColumnsError);
     });
 });
