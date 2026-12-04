@@ -1,7 +1,8 @@
 {
     "extends": "./tsconfig.json",
     "compilerOptions": {
-        "tsBuildInfoFile": "node_modules/.cache/tsbuildinfo.zod3"
+        "tsBuildInfoFile": "node_modules/.cache/tsbuildinfo.zod3",
+        "paths": { "zod/v3": ["./node_modules/zod"] }
     },
     "exclude": ["test/zod-mini.test.ts"]
 }
