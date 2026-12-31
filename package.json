@@ -73,7 +73,7 @@
         "prepare": "husky"
     },
     "dependencies": {
-        "csv-parse": "^7.0.2"
+        "csv-parse": "^7.0.3"
     },
     "peerDependencies": {
         "zod": "^3.24.0 || ^4.0.0"
@@ -110,29 +110,24 @@
     },
     "homepage": "https://github.com/PavelLazarchuk/csv-zod-stream#readme",
     "devDependencies": {
-        "@arethetypeswrong/cli": "^0.18.5",
-        "@changesets/cli": "^2.31.1",
+        "@arethetypeswrong/cli": "^0.18.6",
+        "@changesets/cli": "^3.2.0",
         "@eslint/js": "^10.0.1",
-        "@size-limit/preset-small-lib": "^13.0.3",
-        "@types/node": "^26.4.0",
-        "@vitest/coverage-v8": "^4.1.11",
-        "eslint": "^10.9.1",
-        "eslint-config-prettier": "^10.1.8",
+        "@size-limit/preset-small-lib": "^14.3.0",
+        "@types/node": "^26.6.12",
+        "@vitest/coverage-v8": "^5.1.2",
+        "eslint": "^10.17.0",
+        "eslint-config-prettier": "^10.2.0",
         "husky": "^9.1.7",
-        "lint-staged": "^17.4.1",
-        "prettier": "^3.9.6",
-        "publint": "^0.3.24",
-        "size-limit": "^13.0.3",
-        "tsup": "^8.5.1",
+        "lint-staged": "^17.7.1",
+        "prettier": "^3.10.3",
+        "publint": "^0.3.25",
+        "size-limit": "^14.3.0",
+        "tsup": "^9.0.0",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.68.0",
-        "vitest": "^4.1.11",
-        "zod": "^4.5.4"
-    },
-    "overrides": {
-        "tsup": {
-            "esbuild": "^0.28.2"
-        }
+        "typescript-eslint": "^8.76.0",
+        "vitest": "^5.1.2",
+        "zod": "^4.6.7"
     },
     "peerDependenciesMeta": {
         "zod": {
