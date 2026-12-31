@@ -1,5 +1,15 @@
 # csv-zod-stream
 
+## 2.2.2
+
+### Patch Changes
+
+- 41c3d64: The development toolchain moves to Vitest 5, tsup 9, size-limit 14 and Changesets 3, with minor updates across ESLint, Prettier and typescript-eslint. TypeScript stays on 6.0 because typescript-eslint does not support 6.1 and later yet.
+  
+  The `csv-parse` dependency range moves to `^7.0.3`.
+  
+  npm audit reports no vulnerabilities.
+
 ## 2.2.1
 
 ### Patch Changes
